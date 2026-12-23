@@ -1,0 +1,11 @@
+{
+  "name": "clasp",
+  "productName": "Clasp",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "bash build.sh"
+  }
+}
