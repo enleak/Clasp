@@ -136,3 +136,32 @@ test("skip next does not read the skipped item", () => {
   w.tick();
   assert.equal(reads, 1);
 });
+const findClips = require("../src/search");
+test("smart search prioritizes literal matches and accepts skipped letters", () => {
+  const items = [{ label: "Command line" }, { label: "cmd" }];
+  assert.deepEqual(
+    findClips(items, "all", "cmd").map((x) => x.label),
+    ["cmd", "Command line"],
+  );
+  assert.equal(findClips(items, "all", "cmd", "Contains").length, 1);
+  assert.equal(findClips(items, "all", "line", "Prefix").length, 0);
+});
+test("filters and accent-insensitive search include custom pin names", () => {
+  const items = [
+    { kind: "image", alias: "Résumé", pin: "b", label: "40 × 40" },
+    { kind: "text", label: "resume" },
+  ];
+  assert.equal(findClips(items, "pin", "resume")[0].kind, "image");
+  assert.equal(findClips(items, "text", "resume").length, 1);
+  assert.equal(findClips(items, "files", "").length, 0);
+});
+test("sort by frequency leaves pins above more frequent entries", () => {
+  const h = new History();
+  for (const t of ["a", "a", "b", "c"]) h.add(text(t));
+  assert.equal(h.view("Most copied")[0].label, "a");
+  h.items[1].pin = "b";
+  assert.deepEqual(
+    h.view("Most copied").map((x) => x.label),
+    ["b", "a", "c"],
+  );
+});

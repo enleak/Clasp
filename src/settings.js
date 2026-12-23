@@ -6,6 +6,10 @@ const prefs = path.join(directory, "settings.json");
 const vault = path.join(directory, "history.bin");
 const options = {
   persist: false,
+  autoStart: false,
+  captureKinds: ["image", "files", "text"],
+  searchMode: "Smart",
+  sort: "Last copied",
   limit: 80,
   shortcut: "Command+Shift+V",
   paste: false,

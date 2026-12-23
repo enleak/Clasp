@@ -1,10 +1,10 @@
 # Clasp
 
-A pink clipboard manager for Apple Silicon Macs. Search recent text, images and Finder file references from the menu bar. Pin items to the top and reuse them with a shortcut.
+A menu bar clipboard manager for Apple Silicon Macs. Search recent text, images and Finder file references from the menu bar. Pin items to the top and reuse them with a shortcut.
 
 ## First run
 
-Open Clasp and click **Start clipboard history**. If macOS asks, allow paste access. Use **⌘⇧V** or the overlapping rectangles in the menu bar. Settings offers two other shortcuts if the default conflicts with another app. Capture starts paused on each launch.
+Open Clasp and click **Start clipboard history**. If macOS asks, allow paste access. Use **⌘⇧V** or the paperclip in the menu bar. Settings offers two other shortcuts if the default conflicts with another app. Capture starts paused unless you enable **Start history when Clasp opens** in the ••• menu.
 
 For screenshots, enable **Copy** in Shottr and turn off **Save** and **Show**. Use Shottr’s capture menu or its own assigned shortcuts. Clasp reads the clipboard and does not take screenshots.
 
@@ -15,7 +15,7 @@ For screenshots, enable **Copy** in Shottr and turn off **Save** and **Show**. U
 | Copy | Return, click, ⌘1–9 or the pinned letter shown |
 | Paste directly | ⌥Return, ⌥click or ⌥1–9 |
 | Paste plain text | Add ⇧ to direct paste |
-| Preview | Right-click a row or press Space with an empty search |
+| Preview | Right-click, ⌘Return or Space with an empty search |
 | Pin or unpin | ⌥P or the star |
 | Remove | ⌥Delete or × |
 | Clear unpinned | Clear recent twice or ⌥⌘Delete |
@@ -24,7 +24,14 @@ For screenshots, enable **Copy** in Shottr and turn off **Save** and **Show**. U
 | Skip one copy | Settings or ⇧⌥click the menu bar icon |
 | Dismiss | Esc |
 
-The normal workflow is Return, then ⌘V in the destination. Direct paste is optional and needs macOS Accessibility permission for Clasp. It checks the previous app and clipboard change count before sending ⌘V. Check the destination field yourself. The gear menu also offers launch at login, history limits, paste on selection and an ignore list for foreground apps.
+The normal workflow is Return, then ⌘V in the destination. Direct paste is optional and needs macOS Accessibility permission for Clasp. It checks the previous app and clipboard change count before sending ⌘V. Check the destination field yourself. The ••• menu also offers launch at login, history limits, paste on selection and an ignore list for foreground apps.
+
+## Organize your history
+
+- Choose **Smart** search for ranked substring and fuzzy matches, **Contains** for a literal substring or **Prefix** for matches at the beginning. Searches ignore case and accents.
+- Switch filters with Control-Tab and jump to the first or last result with Home or End.
+- Pin a row with ⌥P, then use ⌘Return to open the preview and give the pin a name. The label is searchable and leaves the original content intact.
+- Use ⌘, to open settings. Choose which content types to capture, adjust the history size and sort by last copy, first copy or frequency.
 
 ## Privacy and limits
 

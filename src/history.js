@@ -26,7 +26,10 @@ class History {
       {
         ...clip,
         id,
+        alias: old?.alias ?? clip.alias,
         size,
+        first: old?.first ?? clip.first ?? Date.now(),
+        copies: old ? old.copies + 1 : clip.copies || 1,
         time: Date.now(),
         pin: old?.pin || clip.pin || false,
       },
@@ -40,15 +43,24 @@ class History {
   clear() {
     this.items = this.items.filter((x) => x.pin);
   }
-  view() {
+  view(sort = "Last copied") {
     return [...this.items]
-      .sort((a, b) => Number(!!b.pin) - Number(!!a.pin))
-      .map(({ id, kind, time, pin, thumb, label, data }) => ({
+      .sort(
+        (a, b) =>
+          Number(!!b.pin) - Number(!!a.pin) ||
+          (sort === "Most copied"
+            ? b.copies - a.copies
+            : sort === "First copied"
+              ? b.first - a.first
+              : 0),
+      )
+      .map(({ id, kind, time, pin, thumb, label, data, alias }) => ({
         id,
         kind,
         time,
         pin,
         thumb,
+        alias,
         label: kind === "text" ? data : label,
       }));
   }

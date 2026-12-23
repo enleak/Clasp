@@ -40,10 +40,12 @@ app.on("will-quit", () => globalShortcut.unregisterAll());
 function update(message = "", reset = false) {
   if (!win || win.isDestroyed()) return;
   win.webContents.send("state", {
-    items: history.view(),
+    items: history.view(config.options.sort),
     active: watch.active,
     started,
-    registered,
+    registered: registered || testing,
+    persist: config.options.persist,
+    searchMode: config.options.searchMode,
     limit: history.limit,
     shortcut: config.options.shortcut,
     auto: config.options.paste,
@@ -78,6 +80,7 @@ function toggle() {
 }
 function capture(clip) {
   if (!clip) return update("Skipped one copy");
+  if (!config.options.captureKinds.includes(clip.kind)) return;
   if (clip.kind === "image") {
     const image = nativeImage.createFromBuffer(clip.data);
     if (image.isEmpty()) return update("Unsupported image");
@@ -151,6 +154,49 @@ function settings() {
           update("Local storage unavailable");
         }
       },
+    },
+    {
+      label: "Capture types",
+      submenu: [
+        ["text", "Text"],
+        ["image", "Images"],
+        ["files", "Files"],
+      ].map(([kind, label]) => ({
+        label,
+        type: "checkbox",
+        checked: opts.captureKinds.includes(kind),
+        click: () =>
+          change(
+            "captureKinds",
+            opts.captureKinds.includes(kind)
+              ? opts.captureKinds.filter((k) => k !== kind)
+              : [...opts.captureKinds, kind],
+          ),
+      })),
+    },
+    {
+      label: "Start history when Clasp opens",
+      type: "checkbox",
+      checked: opts.autoStart,
+      click: () => change("autoStart", !opts.autoStart),
+    },
+    {
+      label: "Search",
+      submenu: ["Smart", "Contains", "Prefix"].map((mode) => ({
+        label: mode,
+        type: "radio",
+        checked: opts.searchMode === mode,
+        click: () => change("searchMode", mode),
+      })),
+    },
+    {
+      label: "Sort recent items",
+      submenu: ["Last copied", "First copied", "Most copied"].map((mode) => ({
+        label: mode,
+        type: "radio",
+        checked: opts.sort === mode,
+        click: () => change("sort", mode),
+      })),
     },
     {
       label: "History limit",
@@ -227,6 +273,10 @@ function action(name, id) {
     history.items = [];
   }
 
+  if (name === "rename" && typeof id?.alias === "string") {
+    const pinned = history.items.find((x) => x.id === id.id && x.pin);
+    if (pinned) pinned.alias = id.alias.trim().slice(0, 80);
+  }
   const item = history.items.find((x) => x.id === id);
   if (name === "quit") return app.quit();
   if (name === "hide") return win.hide();
@@ -240,6 +290,7 @@ function action(name, id) {
       ? false
       : [...letters].find((c) => !history.items.some((x) => x.pin === c)) ||
         true;
+    if (!item.pin) delete item.alias;
   }
   if (name === "delete") history.remove(id);
   if (name === "clear") history.clear();
@@ -303,7 +354,7 @@ app
       resizable: false,
       alwaysOnTop: true,
       fullscreenable: false,
-      backgroundColor: "#27141f",
+      backgroundColor: "#202023",
       title: "Clasp",
       webPreferences: {
         session: privateSession,
@@ -385,7 +436,11 @@ app
       }
       return;
     }
-    show();
+    if (config.options.autoStart) {
+      watch.start(true);
+      started = true;
+      update();
+    } else show();
     setInterval(() => {
       try {
         watch.tick();

@@ -12,6 +12,11 @@ module.exports = async function ({
   const wait = () => new Promise((resolve) => setTimeout(resolve, 200));
   show();
   await wait();
+  if (process.env.CLASP_WELCOME)
+    require("node:fs").writeFileSync(
+      process.env.CLASP_WELCOME,
+      (await win.webContents.capturePage()).toPNG(),
+    );
   await ui("document.querySelector('#start').click()");
   await wait();
   assert.equal(watch.active, true);
@@ -69,19 +74,29 @@ module.exports = async function ({
     "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))",
   );
   assert.equal(await ui("document.querySelector('#preview').hidden"), true);
+  await ui(
+    "document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',metaKey:true}));const alias=document.querySelector('.alias');alias.value='Clasp icon';alias.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))",
+  );
+  await wait();
+  assert.equal(history.items[0].alias, "Clasp icon");
   if (process.env.CLASP_TEST_PREVIEW) {
     history.clear();
     update("", true);
 
     for (const sample of [
       "git status --short",
-      "Review the pink icon before release",
+      "Notes from the design review",
+      "SF Pro Display",
+      "https://developer.apple.com",
+      "Clasp 1.0",
+      "Check the keyboard shortcuts",
       "https://example.org/notes",
       "Wednesday · Design review at 2 PM",
     ]) {
       board.write({ kind: "text", data: sample });
       watch.tick();
     }
+    update("", true);
     await wait();
     require("node:fs").writeFileSync(
       process.env.CLASP_TEST_PREVIEW,
