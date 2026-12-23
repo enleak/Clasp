@@ -46,4 +46,4 @@ function save(history) {
 function forget() {
   for (const file of [vault, vault + ".new"]) fs.rmSync(file, { force: true });
 }
-module.exports = { options, saveSettings, load, save, forget };
+module.exports = { options, saveSettings, load, save, forget, hasVault: () => fs.existsSync(vault) };

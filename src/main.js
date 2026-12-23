@@ -328,6 +328,12 @@ app
     if (!testing) config.load(history);
     else if (typeof mac.front().pid !== "number")
       throw Error("AppKit unavailable");
+    if (!testing && process.argv.includes("--preferences")) {
+      const result = require("./preferences")(process.argv, config, history, app, require("electron").safeStorage);
+      console.log(JSON.stringify(result));
+      app.quit();
+      return;
+    }
     watch = new Watcher(board, capture);
     if (!testing) {
       const read = board.read;

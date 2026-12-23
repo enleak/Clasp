@@ -56,3 +56,7 @@ The build verifies pinned Electron and Koffi archive digests, generates icons an
 ## Implementation
 
 Electron provides the window and menu bar. Koffi calls AppKit from the main process. A sandboxed renderer receives history entries and image thumbnails through a narrow IPC bridge. Clipboard text is rendered with text nodes. Generated binaries and dependencies are excluded from version control.
+
+## Local preferences
+
+With Clasp stopped, run its executable with `--preferences` to report the history limit, encrypted storage status, login registration and automatic capture setting. The report excludes clipboard contents. Add `--history-limit=500`, `--remember-history` and/or `--launch-at-login` to configure these options. Launching at login does not automatically start capturing. Choose **Start history when Clasp opens** separately if desired. Count and memory limits both apply.
