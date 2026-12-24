@@ -2,9 +2,19 @@
 
 A menu bar clipboard manager for Apple Silicon Macs. Search recent text, images and Finder file references from the menu bar. Pin items to the top and reuse them with a shortcut.
 
+**[Download Clasp for Mac ↓](https://github.com/enleak/Clasp/releases/latest/download/Clasp-macOS-arm64.dmg)** · Apple Silicon (M-series) · macOS 13 or later · [Release notes and checksum](https://github.com/enleak/Clasp/releases/latest)
+
+## Install
+
+1. Open the downloaded disk image and drag **Clasp** into **Applications**.
+2. Eject the disk image and open **Clasp** from Applications.
+3. Click **Start Clipboard History**, then press **⌘⇧V** to open the picker.
+
+**First launch** — This build is ad hoc signed and has no Apple notarization. If macOS says it cannot verify the developer, first confirm you downloaded Clasp from this repository. If you trust the app, open **System Settings → Privacy & Security → Open Anyway** after the blocked launch. [Apple’s guidance](https://support.apple.com/en-us/102445)
+
 ## First run
 
-Open Clasp and click **Start clipboard history**. If macOS asks, allow paste access. Use **⌘⇧V** or the paperclip in the menu bar. Settings offers two other shortcuts if the default conflicts with another app. Capture starts paused unless you enable **Start history when Clasp opens** in the ••• menu.
+If macOS asks, allow paste access to capture new copies. Use **⌘⇧V** or the paperclip in the menu bar. Settings offers two other shortcuts if the default conflicts with another app. Capture starts paused unless you enable **Start history when Clasp opens** in the ••• menu.
 
 For screenshots, enable **Copy** in Shottr and turn off **Save** and **Show**. Use Shottr’s capture menu or its own assigned shortcuts. Clasp reads the clipboard and does not take screenshots.
 
@@ -47,7 +57,7 @@ Run from a clean checkout on an Apple Silicon Mac. The first build needs interne
 
 ```sh
 bash build.sh
-ELECTRON_RUN_AS_NODE=1 dist/Clasp.app/Contents/MacOS/Clasp --test test/history.test.js
+ELECTRON_RUN_AS_NODE=1 dist/Clasp.app/Contents/MacOS/Clasp --test test/*.test.js
 dist/Clasp.app/Contents/MacOS/Clasp --self-test
 ```
 
@@ -60,3 +70,16 @@ Electron provides the window and menu bar. Koffi calls AppKit from the main proc
 ## Local preferences
 
 With Clasp stopped, run its executable with `--preferences` to report the history limit, encrypted storage status, login registration and automatic capture setting. The report excludes clipboard contents. Add `--history-limit=500`, `--remember-history` and/or `--launch-at-login` to configure these options. Launching at login does not automatically start capturing. Choose **Start history when Clasp opens** separately if desired. Count and memory limits both apply.
+
+
+## Package a release
+
+Maintainers can build the drag-and-drop disk image from a clean checkout on Apple Silicon with Python 3 and the macOS command line tools. Use a virtual environment outside the app bundle.
+
+```sh
+python3 -m venv .build/packaging
+.build/packaging/bin/python -m pip install dmgbuild==2.0.0
+PYTHON=.build/packaging/bin/python bash packaging/release.sh
+```
+
+The script tests the app, builds the DMG and SHA-256 file in `dist/`, then mounts the DMG and checks a copy of the app before release.
