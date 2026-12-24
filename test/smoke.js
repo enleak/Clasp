@@ -6,6 +6,13 @@ module.exports = async function ({
   history,
   show,
   nativeImage,
+  flow,
+  action,
+  config,
+  capture,
+  mac,
+  iconFor,
+  icons,
   update,
 }) {
   const ui = (script) => win.webContents.executeJavaScript(script);
@@ -131,4 +138,95 @@ module.exports = async function ({
   await wait();
   assert.equal(history.items.length, 1);
   assert.equal(watch.active, false);
+  assert.ok(action("options").items.some((x) => x.label === "Privacy"));
+  const finder = "com.apple.finder";
+  const bundle = mac.pathFor(finder);
+  assert.ok(bundle.endsWith("Finder.app"));
+  iconFor({ id: finder, path: bundle });
+  await wait();
+  assert.ok(icons.get(finder)?.startsWith("data:image/"));
+  action("clearAll");
+  action("toggle");
+  show();
+  capture({ kind: "text", data: "123456" });
+  assert.equal(history.items.length, 0);
+  capture({
+    kind: "text",
+    data: "alpha",
+    source: { id: finder, name: "Finder" },
+  });
+  capture({ kind: "text", data: "beta" });
+  await wait();
+  assert.equal(await ui("document.querySelectorAll('.source').length"), 1);
+  await ui(
+    "document.querySelector('.row .more').click(); const tool=document.querySelector('#preview select');tool.value='upper';tool.dispatchEvent(new Event('change'))",
+  );
+  await wait();
+  assert.equal(await ui("document.querySelector('.edit').value"), "BETA");
+  if (process.env.CLASP_PANEL)
+    require("node:fs").writeFileSync(
+      process.env.CLASP_PANEL,
+      (await win.webContents.capturePage()).toPNG(),
+    );
+  await ui("document.querySelector('.saveEdit').click()");
+  await wait();
+  assert.equal(history.items[0].data, "BETA");
+  const ids = history.items.map((x) => x.id);
+  action("collection", { ids: [ids[1]], name: "Notes" });
+  await wait();
+  await ui(
+    "document.querySelector('#filters').click();document.querySelector('.filterChoice').click()",
+  );
+  assert.equal(await ui("document.querySelectorAll('.row').length"), 1);
+  show();
+  await wait();
+  await ui(
+    "for(const i of [1,0])document.querySelectorAll('.row')[i].dispatchEvent(new MouseEvent('click',{metaKey:true}));document.querySelector('.join').click();document.querySelector('#preview .primary').click()",
+  );
+  await wait();
+  assert.equal(board.read().data, "alpha\nBETA");
+  action("queue", ids);
+  for (const value of ["BETA", "alpha"]) {
+    action("next");
+    assert.equal(board.read().data, value);
+  }
+  assert.equal(flow.queue.length, 0);
+  action("pauseFor", 5);
+  assert.ok(!watch.active && flow.resumeAt > Date.now());
+  action("private");
+  capture({ kind: "text", data: "temporary" });
+  assert.equal(flow.current.items.length, 1);
+  assert.equal(history.items.length, 2);
+  action("private");
+  assert.equal(flow.current, history);
+  assert.ok(!watch.active);
+  flow.resumeIfDue(watch, flow.resumeAt);
+  assert.ok(watch.active);
+  action("key", { key: "pauseKey", value: "Option+Shift+U" });
+  assert.equal(config.options.pauseKey, "Option+Shift+U");
+  action("recent", 1);
+  assert.equal(history.items.length, 0);
+  if (process.env.CLASP_FIXTURE) {
+    capture({
+      kind: "image",
+      data: require("node:fs").readFileSync(process.env.CLASP_FIXTURE),
+    });
+    assert.equal(history.items[0]?.kind, "image");
+    assert.ok(config.options.recognition);
+    for (let i = 0; i < 125 && !history.items[0]?.ocr; i++) await wait();
+    assert.match(history.items[0].ocr, /Notebook 742/);
+    assert.ok(history.items[0].codes.includes("https://example.org/clasp"));
+    await wait();
+    await ui("document.querySelector('.row .more').click()");
+    if (process.env.CLASP_SCAN)
+      require("node:fs").writeFileSync(
+        process.env.CLASP_SCAN,
+        (await win.webContents.capturePage()).toPNG(),
+      );
+    await ui(
+      "Array.from(document.querySelectorAll('#preview button')).find(b=>b.textContent==='Copy QR').click()",
+    );
+    await wait();
+    assert.equal(board.read().data, "https://example.org/clasp");
+  }
 };

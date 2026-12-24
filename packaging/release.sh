@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 bash build.sh
+xcrun swift test/vision-fixture.swift > .build/vision-test.png
+export CLASP_FIXTURE="$PWD/.build/vision-test.png"
 app=dist/Clasp.app
 exe="$app/Contents/MacOS/Clasp"
 ELECTRON_RUN_AS_NODE=1 "$exe" --test test/*.test.js

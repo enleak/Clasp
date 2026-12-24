@@ -2,20 +2,78 @@
 function findClips(items, filter, query, mode = "Smart") {
   const fold = (value) =>
     value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const q = fold(query.trim());
+  const rules = [];
+  const q = fold(
+    query
+      .replace(
+        /(?:^|\s)(app|in|type|last|is):(?:"([^"]+)"|(\S+))/gi,
+        (_, key, quoted, word) => {
+          rules.push([key.toLowerCase(), fold(quoted || word)]);
+          return " ";
+        },
+      )
+      .trim(),
+  );
+  const now = Date.now();
   const matches = [];
   for (const item of items) {
-    if (!(
-      filter === "all" ||
-      item.kind === filter ||
-      (filter === "pin" && item.pin)
-    ))
+    if (
+      !(
+        filter === "all" ||
+        item.kind === filter ||
+        (filter === "pin" && item.pin)
+      )
+    )
+      continue;
+    if (
+      !rules.every(([key, arg]) => {
+        switch (key) {
+          case "app":
+            return fold(item.source?.name || "").includes(arg);
+          case "in":
+            return fold(item.collection || "") === arg;
+          case "type":
+            return arg === "link"
+              ? /^https?:\/\//i.test(item.label)
+              : item.kind === arg;
+          case "is":
+            return arg === "pinned"
+              ? !!item.pin
+              : arg === "qr"
+                ? !!item.codes?.length
+                : false;
+          case "last": {
+            const m = /^(\d+)([mhd])$/.exec(arg);
+            return (
+              m &&
+              item.time >=
+                now - Number(m[1]) * { m: 60000, h: 3600000, d: 86400000 }[m[2]]
+            );
+          }
+        }
+      })
+    )
       continue;
     if (!q) {
       matches.push({ item, score: 0 });
       continue;
     }
     const text = fold(item.label);
+    if (
+      [
+        item.ocr,
+        item.collection,
+        item.source?.name,
+        ...(item.codes || []),
+      ].some(
+        (v) =>
+          v &&
+          (mode === "Prefix" ? fold(v).startsWith(q) : fold(v).includes(q)),
+      )
+    ) {
+      matches.push({ item, score: 0 });
+      continue;
+    }
     if (
       item.alias &&
       (mode === "Prefix"

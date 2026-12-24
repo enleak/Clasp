@@ -14,9 +14,19 @@ const options = {
   shortcut: "Command+Shift+V",
   paste: false,
   ignore: [],
+  plainApps: [],
+  excludePasswords: true,
+  shield: true,
+  recognition: true,
+  expiryHours: 0,
+  developer: false,
+  queueKey: "Command+Shift+J",
+  pauseKey: "",
+  checkUpdates: false,
 };
 function saveSettings() {
-  fs.writeFileSync(prefs, JSON.stringify(options), { mode: 0o600 });
+  fs.writeFileSync(prefs + ".new", JSON.stringify(options), { mode: 0o600 });
+  fs.renameSync(prefs + ".new", prefs);
 }
 function load(history) {
   if (!fs.existsSync(prefs)) return;
@@ -46,4 +56,11 @@ function save(history) {
 function forget() {
   for (const file of [vault, vault + ".new"]) fs.rmSync(file, { force: true });
 }
-module.exports = { options, saveSettings, load, save, forget, hasVault: () => fs.existsSync(vault) };
+module.exports = {
+  options,
+  saveSettings,
+  load,
+  save,
+  forget,
+  hasVault: () => fs.existsSync(vault),
+};

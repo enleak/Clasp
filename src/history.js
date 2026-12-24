@@ -27,6 +27,10 @@ class History {
         ...clip,
         id,
         alias: old?.alias ?? clip.alias,
+        collection: old?.collection ?? clip.collection,
+        source: clip.source ?? old?.source,
+        ocr: clip.ocr ?? old?.ocr,
+        codes: clip.codes ?? old?.codes,
         size,
         first: old?.first ?? clip.first ?? Date.now(),
         copies: old ? old.copies + 1 : clip.copies || 1,
@@ -36,6 +40,40 @@ class History {
       ...rest,
     ];
     return true;
+  }
+  edit(id, data) {
+    const item = this.items.find((x) => x.id === id);
+    if (
+      !item ||
+      item.kind !== "text" ||
+      typeof data !== "string" ||
+      !data.trim() ||
+      data.includes("\0") ||
+      data.length > 262144
+    )
+      return false;
+    if (
+      this.items.some(
+        (x) => x.id !== id && x.kind === "text" && x.data === data,
+      )
+    )
+      return false;
+    const prior = this.items;
+    this.remove(id);
+    if (!this.add({ ...item, data, rich: undefined })) {
+      this.items = prior;
+      return false;
+    }
+    return true;
+  }
+  prune(now, hours, recent = false) {
+    if (!hours) return 0;
+    const before = this.items.length;
+    const cutoff = now - hours * 3600000;
+    this.items = this.items.filter(
+      (x) => x.pin || (recent ? x.time < cutoff : x.time > cutoff),
+    );
+    return before - this.items.length;
   }
   remove(id) {
     this.items = this.items.filter((x) => x.id !== id);
@@ -54,15 +92,36 @@ class History {
               ? b.first - a.first
               : 0),
       )
-      .map(({ id, kind, time, pin, thumb, label, data, alias }) => ({
-        id,
-        kind,
-        time,
-        pin,
-        thumb,
-        alias,
-        label: kind === "text" ? data : label,
-      }));
+      .map(
+        ({
+          id,
+          kind,
+          time,
+          pin,
+          thumb,
+          label,
+          data,
+          alias,
+          collection,
+          source,
+          ocr,
+          codes,
+          copies,
+        }) => ({
+          id,
+          kind,
+          time,
+          pin,
+          thumb,
+          collection,
+          source,
+          ocr,
+          codes,
+          copies,
+          alias,
+          label: kind === "text" ? data : label,
+        }),
+      );
   }
 }
 class Watcher {

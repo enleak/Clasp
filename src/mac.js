@@ -22,6 +22,10 @@ function front() {
   const app = get(workspace, sel("frontmostApplication"));
   const id = get(app, sel("bundleIdentifier"));
   return {
+    name: str(get(app, sel("localizedName")), sel("UTF8String")) || "",
+    path:
+      str(get(get(app, sel("bundleURL")), sel("path")), sel("UTF8String")) ||
+      "",
     pid: integer(app, sel("processIdentifier")),
     id: id ? str(id, sel("UTF8String")) : "",
   };
@@ -37,4 +41,24 @@ function paste(target) {
   }
   return true;
 }
-module.exports = { front, paste };
+
+const fromUTF8 = objc.func("objc_msgSend", "void *", [
+  "void *",
+  "void *",
+  "str",
+]);
+const sendObject = objc.func("objc_msgSend", "void *", [
+  "void *",
+  "void *",
+  "void *",
+]);
+function pathFor(id) {
+  const bundle = fromUTF8(cls("NSString"), sel("stringWithUTF8String:"), id);
+  const url = sendObject(
+    get(cls("NSWorkspace"), sel("sharedWorkspace")),
+    sel("URLForApplicationWithBundleIdentifier:"),
+    bundle,
+  );
+  return url ? str(get(url, sel("path")), sel("UTF8String")) : "";
+}
+module.exports = { front, paste, pathFor };

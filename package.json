@@ -1,7 +1,7 @@
 {
   "name": "clasp",
   "productName": "Clasp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "main": "src/main.js",
   "scripts": {

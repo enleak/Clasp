@@ -25,6 +25,7 @@
         />
       </div>
       <span class="fill"></span>
+      <button id="mode" title="End private session" hidden>Private</button>
       <button id="pause" hidden></button>
       <button
         id="options"
@@ -54,11 +55,14 @@
         ><button data-filter="text">Text</button
         ><button data-filter="image">Images</button
         ><button data-filter="files">Files</button
-        ><button data-filter="pin">Pinned</button><span class="fill"></span
-        ><span id="count"></span>
+        ><button data-filter="pin">Pinned</button
+        ><button id="filters" title="Collections and search filters">
+          Filter ▾</button
+        ><span class="fill"></span><span id="count"></span>
       </nav>
       <div id="list" role="listbox" aria-label="Clipboard history"></div>
     </section>
+    <div id="batch" class="bar" hidden></div>
     <aside hidden id="preview"></aside>
     <footer hidden>
       <span id="message" role="status"></span><span class="fill"></span
